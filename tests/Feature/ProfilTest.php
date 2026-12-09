@@ -55,8 +55,8 @@ class ProfilTest extends TestCase
     {
         return array_merge([
             'name' => 'Alya Putri Ramadhani',
-            'program_studi' => 'Akuntansi Manajemen',
-            'kelas' => 'AK-3A',
+            'program_studi' => 'Teknik Informatika',
+            'kelas' => 'TI-3A',
             'angkatan' => 2024,
             'kontak' => '081200000001',
             'tentang' => 'Suka data.',
@@ -86,9 +86,9 @@ class ProfilTest extends TestCase
 
         $this->assertDatabaseHas('mahasiswa', [
             'user_id' => $user->id,
-            'program_studi' => 'Akuntansi Manajemen',
-            'jurusan' => 'Akuntansi',          // diturunkan, bukan dikirim pengguna
-            'kelas' => 'AK-3A',
+            'program_studi' => 'Teknik Informatika',
+            'jurusan' => 'Teknologi Informasi',          // diturunkan, bukan dikirim pengguna
+            'kelas' => 'TI-3A',
         ]);
         $this->assertSame('Alya Putri Ramadhani', $user->fresh()->name);
     }
@@ -99,7 +99,7 @@ class ProfilTest extends TestCase
 
         $this->actingAs($user)->put(route('profil.update'), $this->dataProfil(['jurusan' => 'Teknik Sipil']));
 
-        $this->assertDatabaseHas('mahasiswa', ['user_id' => $user->id, 'jurusan' => 'Akuntansi']);
+        $this->assertDatabaseHas('mahasiswa', ['user_id' => $user->id, 'jurusan' => 'Teknologi Informasi']);
     }
 
     public function test_program_studi_di_luar_daftar_ditolak(): void

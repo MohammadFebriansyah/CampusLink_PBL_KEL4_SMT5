@@ -41,8 +41,8 @@ class PenggunaSeeder extends Seeder
             ['Bima Aditya Pratama', 'bima.aditya@student.polinema.ac.id', '2441079002', 'SIB-3B', 'Teknologi Informasi', 'Sistem Informasi Bisnis', 2024, ['Basis Data', 'Analisis Data']],
             ['Citra Maharani', 'citra.maharani@student.polinema.ac.id', '2341079003', 'TI-5A', 'Teknologi Informasi', 'Teknik Informatika', 2023, ['Mobile Development', 'Machine Learning']],
             ['Dimas Raka Saputra', 'dimas.raka@student.polinema.ac.id', '2341079004', 'TI-5B', 'Teknologi Informasi', 'Teknik Informatika', 2023, ['Jaringan Komputer', 'Keamanan Siber']],
-            ['Eka Nur Fadilah', 'eka.nur@student.polinema.ac.id', '2541079005', 'AK-1A', 'Akuntansi', 'Akuntansi Manajemen', 2025, ['Analisis Bisnis', 'Kewirausahaan']],
-            ['Farhan Maulana', 'farhan.maulana@student.polinema.ac.id', '2241079006', 'AN-7A', 'Administrasi Niaga', 'Administrasi Bisnis', 2022, ['Public Speaking', 'Manajemen Proyek']],
+            ['Eka Nur Fadilah', 'eka.nur@student.polinema.ac.id', '2541079005', 'SIB-1A', 'Teknologi Informasi', 'Sistem Informasi Bisnis', 2025, ['Analisis Bisnis', 'Kewirausahaan']],
+            ['Farhan Maulana', 'farhan.maulana@student.polinema.ac.id', '2241079006', 'TI-7A', 'Teknologi Informasi', 'Teknik Informatika', 2022, ['Public Speaking', 'Manajemen Proyek']],
         ];
 
         foreach ($data as $i => [$nama, $email, $nim, $kelas, $jurusan, $prodi, $angkatan, $keahlian]) {
@@ -72,7 +72,7 @@ class PenggunaSeeder extends Seeder
         $data = [
             ['Dr. Rina Kusumawati, S.Kom., M.T.', 'rina.kusumawati@polinema.ac.id', '0701019001', 'Teknologi Informasi', 'Sistem Informasi Bisnis', true, true, ['Basis Data', 'Manajemen Proyek']],
             ['Hendra Wijaya, S.T., M.Kom.', 'hendra.wijaya@polinema.ac.id', '0702029002', 'Teknologi Informasi', 'Teknik Informatika', true, false, ['Web Development', 'Keamanan Siber']],
-            ['Sari Lestari, S.E., M.M.', 'sari.lestari@polinema.ac.id', '0703039003', 'Administrasi Niaga', 'Administrasi Bisnis', false, true, ['Kewirausahaan', 'Public Speaking']],
+            ['Sari Lestari, S.E., M.M.', 'sari.lestari@polinema.ac.id', '0703039003', 'Teknologi Informasi', 'Sistem Informasi Bisnis', false, true, ['Kewirausahaan', 'Public Speaking']],
         ];
 
         foreach ($data as $i => [$nama, $email, $nidn, $jurusan, $prodi, $magang, $lomba, $keahlian]) {
