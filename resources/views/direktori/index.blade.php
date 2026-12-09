@@ -9,6 +9,7 @@
         $daftarJenis = ['' => 'Semua', 'mahasiswa' => 'Mahasiswa', 'dosen' => 'Dosen'];
         $jenisAktif = (string) ($f('jenis') ?? '');
         $adaFilter = collect($filter)->except(['urut', 'arah'])->filter(fn ($v) => $v !== null && $v !== '')->isNotEmpty();
+        $tampilJurusan = count($daftarJurusan) > 1;
         $kelasPilih = 'h-10 w-full rounded-md border border-input bg-card px-3 text-sm font-medium text-foreground focus:border-ring focus:outline-none';
         $kelasLabel = 'mb-1.5 block text-xs font-medium text-muted-foreground';
     @endphp
@@ -41,7 +42,7 @@
                     <x-daftar.urut :filter="$awal['filter']" class="lg:w-44" :pilihan="['nama:asc' => 'Nama A-Z', 'nama:desc' => 'Nama Z-A']" />
                 </div>
 
-                <div class="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-2 lg:grid-cols-5">
+                <div class="mt-4 grid gap-3 border-t border-border pt-4 sm:grid-cols-2 {{ $tampilJurusan ? 'lg:grid-cols-5' : 'lg:grid-cols-4' }}">
                     <div>
                         <label for="keahlian" class="{{ $kelasLabel }}">Bidang keahlian</label>
                         <select id="keahlian" x-model="filter.keahlian" x-combobox class="{{ $kelasPilih }}">
@@ -52,15 +53,17 @@
                         </select>
                     </div>
 
-                    <div>
-                        <label for="jurusan" class="{{ $kelasLabel }}">Jurusan</label>
-                        <select id="jurusan" x-model="filter.jurusan" x-combobox class="{{ $kelasPilih }}">
-                            <option value="">Semua jurusan</option>
-                            @foreach ($daftarJurusan as $j)
-                                <option value="{{ $j }}" @selected($f('jurusan') === $j)>{{ $j }}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                    @if ($tampilJurusan)
+                        <div>
+                            <label for="jurusan" class="{{ $kelasLabel }}">Jurusan</label>
+                            <select id="jurusan" x-model="filter.jurusan" x-combobox class="{{ $kelasPilih }}">
+                                <option value="">Semua jurusan</option>
+                                @foreach ($daftarJurusan as $j)
+                                    <option value="{{ $j }}" @selected($f('jurusan') === $j)>{{ $j }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
 
                     <div>
                         <label for="program_studi" class="{{ $kelasLabel }}">Program studi</label>

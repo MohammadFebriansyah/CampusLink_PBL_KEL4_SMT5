@@ -2,9 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Models\Dosen;
 use App\Models\Keahlian;
+use App\Models\Mahasiswa;
 use App\Models\Mitra;
 use App\Models\User;
+use App\Support\Kampus;
+use Database\Seeders\KeahlianSeeder;
+use Database\Seeders\PenggunaSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -94,9 +99,9 @@ class DirektoriTest extends TestCase
         return [
             'alya' => $this->buatMahasiswa(['name' => 'Alya Putri'], ['kelas' => 'SIB-3A', 'angkatan' => 2024], ['Web Development', 'UI/UX Design']),
             'bima' => $this->buatMahasiswa(['name' => 'Bima Aditya'], ['kelas' => 'TI-5A', 'angkatan' => 2023, 'program_studi' => 'Teknik Informatika'], ['Basis Data']),
-            'citra' => $this->buatMahasiswa(['name' => 'Citra Maharani'], ['kelas' => 'AK-1A', 'angkatan' => 2025, 'jurusan' => 'Akuntansi', 'program_studi' => 'Akuntansi Manajemen'], ['Analisis Bisnis']),
+            'citra' => $this->buatMahasiswa(['name' => 'Citra Maharani'], ['kelas' => 'SIB-1A', 'angkatan' => 2025, 'jurusan' => 'Teknologi Informasi', 'program_studi' => 'Sistem Informasi Bisnis'], ['Analisis Bisnis']),
             'dewi' => $this->buatDosen(['name' => 'Dewi Lestari'], ['program_studi' => 'Teknik Informatika'], ['Basis Data']),
-            'eko' => $this->buatDosen(['name' => 'Eko Prasetyo'], ['jurusan' => 'Akuntansi', 'program_studi' => 'Akuntansi Manajemen'], ['Analisis Bisnis']),
+            'eko' => $this->buatDosen(['name' => 'Eko Prasetyo'], ['jurusan' => 'Teknologi Informasi', 'program_studi' => 'Sistem Informasi Bisnis'], ['Analisis Bisnis']),
         ];
     }
 
@@ -204,7 +209,7 @@ class DirektoriTest extends TestCase
         $this->isiDataFilter();
 
         $this->assertHanya($this->cari(['keahlian' => Keahlian::where('nama', 'Basis Data')->value('id')]), ['bima', 'dewi']);
-        $this->assertHanya($this->cari(['jurusan' => 'Akuntansi']), ['citra', 'eko']);
+        $this->assertHanya($this->cari(['jurusan' => 'Teknologi Informasi']), ['alya', 'bima', 'citra', 'dewi', 'eko']);
         $this->assertHanya($this->cari(['program_studi' => 'Teknik Informatika']), ['bima', 'dewi']);
         $this->assertHanya($this->cari(['kelas' => 'SIB-3A']), ['alya']);
         $this->assertHanya($this->cari(['angkatan' => 2023]), ['bima']);
@@ -218,7 +223,7 @@ class DirektoriTest extends TestCase
 
         $this->assertHanya($this->cari(['jurusan' => 'Teknologi Informasi', 'keahlian' => $basisData]), ['bima', 'dewi']);
         $this->assertHanya($this->cari(['jurusan' => 'Teknologi Informasi', 'keahlian' => $basisData, 'angkatan' => 2023]), ['bima']);
-        $this->assertHanya($this->cari(['jurusan' => 'Akuntansi', 'keahlian' => $basisData]), []);
+        $this->assertHanya($this->cari(['program_studi' => 'Sistem Informasi Bisnis', 'keahlian' => $basisData]), []);
         $this->assertHanya($this->cari(['program_studi' => 'Teknik Informatika', 'kelas' => 'TI-5A', 'angkatan' => 2023]), ['bima']);
         $this->assertHanya($this->cari(['program_studi' => 'Teknik Informatika', 'kelas' => 'TI-5A', 'angkatan' => 2024]), []);
     }
@@ -233,6 +238,35 @@ class DirektoriTest extends TestCase
         // Kelas/angkatan hanya ada pada mahasiswa: dosen tidak ikut, dan jenis dosen + kelas tidak menghasilkan apa pun.
         $this->assertHanya($this->cari(['angkatan' => 2024]), ['alya']);
         $this->cari(['jenis' => 'dosen', 'kelas' => 'SIB-3A'])->assertSee('0 profil ditemukan')->assertSee('Tidak ada profil yang cocok');
+    }
+
+    public function test_filter_jurusan_disembunyikan_saat_hanya_satu_jurusan(): void
+    {
+        $this->cari()->assertOk()->assertDontSee('id="jurusan"', false);
+
+        config(['kampus.jurusan' => [
+            'Teknologi Informasi' => ['Sistem Informasi Bisnis', 'Teknik Informatika'],
+            'Akuntansi' => ['Akuntansi'],
+        ]]);
+
+        $this->cari()->assertOk()->assertSee('id="jurusan"', false);
+    }
+
+    public function test_seeder_pengguna_sinkron_dengan_konfigurasi_kampus(): void
+    {
+        $this->seed([KeahlianSeeder::class, PenggunaSeeder::class]);
+
+        $semuaProdi = Kampus::semuaProdi();
+
+        foreach (Mahasiswa::all() as $mhs) {
+            $this->assertContains($mhs->program_studi, $semuaProdi);
+            $this->assertSame(Kampus::jurusanDariProdi($mhs->program_studi), $mhs->jurusan);
+        }
+
+        foreach (Dosen::all() as $dsn) {
+            $this->assertContains($dsn->program_studi, $semuaProdi);
+            $this->assertSame(Kampus::jurusanDariProdi($dsn->program_studi), $dsn->jurusan);
+        }
     }
 
     public function test_tanpa_hasil_dan_tanpa_data_menampilkan_keadaan_kosong(): void
