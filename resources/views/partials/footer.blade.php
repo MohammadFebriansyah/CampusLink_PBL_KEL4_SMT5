@@ -20,14 +20,27 @@
                 @if ($bolehDirektori)
                     <li><a href="{{ route('direktori.index') }}" class="hover:text-primary hover:underline">Direktori</a></li>
                 @endif
-                <li><a href="{{ route('login') }}" class="hover:text-primary hover:underline">Masuk</a></li>
-                <li><a href="{{ route('register') }}" class="hover:text-primary hover:underline">Daftar</a></li>
+                @guest
+                    <li><a href="{{ route('login') }}" class="hover:text-primary hover:underline">Masuk</a></li>
+                    <li><a href="{{ route('register') }}" class="hover:text-primary hover:underline">Daftar</a></li>
+                @else
+                    @php $penggunaFooter = $saya ?? auth()->user(); @endphp
+                    <li>
+                        <a href="{{ route($penggunaFooter->role === 'admin' ? 'admin.dashboard' : ($penggunaFooter->role === 'mitra' ? 'mitra.dashboard' : 'dasbor')) }}"
+                           class="hover:text-primary hover:underline">Dasbor</a>
+                    </li>
+                    @if ($penggunaFooter->role === 'mitra')
+                        <li><a href="{{ route('mitra.profil.show') }}" class="hover:text-primary hover:underline">Profil</a></li>
+                    @elseif ($penggunaFooter->role !== 'admin')
+                        <li><a href="{{ route('profil.show') }}" class="hover:text-primary hover:underline">Profil</a></li>
+                    @endif
+                @endguest
             </ul>
         </div>
     </div>
     <div class="border-t border-fog">
         <p class="mx-auto max-w-page px-4 py-4 text-caption text-ash sm:px-6">
-            &copy; 2026 Tim CampusLink, Politeknik Negeri Malang. Pendaftaran kegiatan dilakukan di situs penyelenggara.
+            &copy; 2026 Tim CampusLink, Politeknik Negeri Malang. Pendaftaran kegiatan dapat dilakukan di CampusLink maupun di situs penyelenggara.
         </p>
     </div>
 </footer>

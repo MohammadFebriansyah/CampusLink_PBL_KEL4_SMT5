@@ -79,4 +79,47 @@ class FooterDirektoriTest extends TestCase
             $this->assertStringNotContainsString('href="'.route('direktori.index').'"', $respons->getContent());
         }
     }
+
+    public function test_footer_menampilkan_tautan_sesuai_status_login(): void
+    {
+        $tamu = $this->get(route('home'))->assertOk();
+        preg_match('/<footer\b[^>]*>(.*?)<\/footer>/s', $tamu->getContent(), $cocokTamu);
+        $footerTamu = $cocokTamu[1] ?? '';
+
+        $this->assertStringContainsString('href="'.route('login').'"', $footerTamu);
+        $this->assertStringContainsString('href="'.route('register').'"', $footerTamu);
+        $this->assertStringNotContainsString('Pendaftaran kegiatan dilakukan di situs penyelenggara.', $footerTamu);
+
+        $mahasiswa = User::factory()->create(['role' => User::ROLE_MAHASISWA]);
+        $masuk = $this->actingAs($mahasiswa)->get(route('home'))->assertOk();
+        preg_match('/<footer\b[^>]*>(.*?)<\/footer>/s', $masuk->getContent(), $cocokMasuk);
+        $footerMasuk = $cocokMasuk[1] ?? '';
+
+        $this->assertStringNotContainsString('href="'.route('login').'"', $footerMasuk);
+        $this->assertStringNotContainsString('href="'.route('register').'"', $footerMasuk);
+        $this->assertStringContainsString('href="'.route('dasbor').'"', $footerMasuk);
+        $this->assertStringContainsString('href="'.route('profil.show').'"', $footerMasuk);
+    }
+
+    public function test_beranda_memakai_inisial_organisasi_dan_copywriting_terbaru(): void
+    {
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN]);
+        $admin->magang()->create([
+            'judul' => 'Magang Backend',
+            'penyelenggara' => 'PT Nusantara Teknologi',
+            'deskripsi' => 'Mengembangkan API.',
+            'persyaratan' => 'Menguasai PHP.',
+            'lokasi' => 'Malang',
+            'periode_mulai' => now()->addMonths(2)->toDateString(),
+            'periode_selesai' => now()->addMonths(5)->toDateString(),
+            'batas_pendaftaran' => now()->addDays(10)->toDateString(),
+            'kontak' => 'hrd@nusantaratech.example',
+            'tautan_pendaftaran' => 'https://nusantaratech.example/magang',
+        ]);
+
+        $respons = $this->get(route('home'))->assertOk();
+        $this->assertMatchesRegularExpression('/aria-hidden="true">\s*NT\s*<\/span>/', $respons->getContent());
+        $respons->assertDontSee('Pendaftaran tetap berjalan di situs Anda.')
+            ->assertSee('Alur pendaftaran yang jelas');
+    }
 }
