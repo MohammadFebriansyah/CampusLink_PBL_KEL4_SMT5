@@ -153,7 +153,12 @@
                 </div>
 
                 <div class="mt-8 flex animate-rise flex-wrap items-center gap-3 [animation-delay:320ms]">
-                    <a href="{{ route('register') }}" class="btn btn-primary px-6 py-3">Buat akun gratis</a>
+                    @guest
+                        <a href="{{ route('register') }}" class="btn btn-primary px-6 py-3">Buat akun gratis</a>
+                    @else
+                        @php $panelHero = auth()->user()->panel(); @endphp
+                        <a href="{{ route($panelHero['rute']) }}" class="btn btn-primary px-6 py-3">Buka {{ mb_strtolower($panelHero['label']) }}</a>
+                    @endguest
                     @if (\App\Support\Akses::bolehDirektori(auth()->user()))
                         <a href="{{ route('direktori.index') }}" class="btn px-5 py-3 text-paper-white ring-1 ring-white/25 hover:bg-white/10">Buka direktori</a>
                     @endif
@@ -197,7 +202,7 @@
                         @forelse ($informasi[$kunci] as $item)
                             <a href="{{ route($kunci . '.show', $item) }}" class="group flex items-center gap-4 rounded-2xl border border-fog p-4 transition hover:border-primary/30 hover:bg-primary-wash/60">
                                 <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-sm font-bold text-primary" aria-hidden="true">
-                                    {{ mb_strtoupper(mb_substr($item->penyelenggara, 0, 2)) }}
+                                    {{ \App\Support\Inisial::organisasi($item->penyelenggara) }}
                                 </span>
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate font-semibold group-hover:text-primary">{{ $item->judul }}</p>
@@ -228,7 +233,7 @@
             @foreach ([
                 ['Satu tempat untuk semua', 'Magang, lomba, dan beasiswa tampil bersama, lengkap dengan persyaratan dan batas waktu.', '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/>', 'bg-primary/10 text-primary'],
                 ['Mitra diverifikasi admin', 'Mitra boleh memakai email apa saja, tetapi baru bisa menayangkan informasi setelah admin menyetujui akunnya.', '<path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/>', 'bg-mint/15 text-[#1f8a3c]'],
-                ['Daftar di situs penyelenggara', 'Setiap informasi memuat kontak dan tautan pendaftaran resmi, jadi seleksi tetap dilakukan penyelenggara.', '<path d="M14 3h7v7"/><path d="M21 3 11 13"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>', 'bg-amber/15 text-[#b26a00]'],
+                ['Alur pendaftaran yang jelas', 'Daftar langsung di CampusLink dengan CV untuk kegiatan mitra dan kampus, atau ikuti tautan resmi penyelenggara untuk kegiatan luar.', '<path d="M14 3h7v7"/><path d="M21 3 11 13"/><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>', 'bg-amber/15 text-[#b26a00]'],
             ] as [$judul, $teks, $path, $warna])
                 <div class="rounded-3xl border border-fog bg-paper-white p-7 transition hover:-translate-y-1 hover:border-primary/20 hover:shadow-[0_20px_40px_-24px_rgb(15_40_120/0.35)]">
                     <span class="flex size-12 items-center justify-center rounded-2xl {{ $warna }}">
@@ -247,8 +252,8 @@
             <p class="text-sm font-semibold text-accent-dark">Direktori</p>
             <h2 class="mt-2 text-heading font-semibold text-balance">Temukan rekan tim dan dosen pembimbing</h2>
             <p class="mt-4 max-w-md text-graphite">
-                Direktori memuat profil singkat mahasiswa dan dosen. Saring berdasarkan bidang keahlian, kelas,
-                jurusan, program studi, dan angkatan.
+                Direktori memuat profil singkat mahasiswa dan dosen. Saring berdasarkan
+                {{ count(\App\Support\Kampus::jurusan()) > 1 ? 'bidang keahlian, jurusan, program studi, kelas, dan angkatan' : 'bidang keahlian, program studi, kelas, dan angkatan' }}.
             </p>
             <ul class="mt-6 space-y-2 text-graphite">
                 @foreach (['Cari berdasarkan keahlian', 'Lihat jurusan, prodi, dan angkatan', 'Hanya untuk mahasiswa dan dosen yang sudah masuk'] as $poin)
@@ -306,16 +311,18 @@
                 <h2 class="mt-2 text-heading font-semibold text-balance">Punya program untuk mahasiswa Polinema?</h2>
                 <p class="mt-4 max-w-md text-white/75">
                     Mitra menayangkan magang, lomba, dan beasiswa langsung kepada mahasiswa dan dosen.
-                    Pendaftaran tetap berjalan di situs Anda.
+                    Mahasiswa mendaftar langsung di CampusLink dan Anda dapat meninjau CV pendaftar.
                 </p>
-                <a href="{{ route('register', ['peran' => 'mitra']) }}" class="btn mt-8 bg-orange-500 px-6 py-3 font-semibold text-slate-900 shadow-lg hover:bg-orange-400">Daftar sebagai mitra</a>
+                @guest
+                    <a href="{{ route('register', ['peran' => 'mitra']) }}" class="btn mt-8 bg-orange-500 px-6 py-3 font-semibold text-slate-900 shadow-lg hover:bg-orange-400">Daftar sebagai mitra</a>
+                @endguest
             </div>
 
             <ol class="space-y-3">
                 @foreach ([
                     ['Daftar dengan email apa saja', 'Gmail, email kampus, atau email organisasi.'],
                     ['Tunggu verifikasi admin', 'Admin memeriksa akun sebelum Anda bisa menayangkan informasi.'],
-                    ['Tayangkan peluang Anda', 'Isi deskripsi, persyaratan, batas waktu, kontak, dan tautan pendaftaran.'],
+                    ['Tayangkan & tinjau pendaftar', 'Isi deskripsi, persyaratan, batas waktu, lalu tinjau CV mahasiswa yang mendaftar di CampusLink.'],
                 ] as $i => [$judul, $teks])
                     <li class="flex gap-4 rounded-2xl bg-white/8 p-5 ring-1 ring-white/12 backdrop-blur">
                         <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-navy">{{ $i + 1 }}</span>
